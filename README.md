@@ -154,3 +154,7 @@ print(result.markdown)
 ## 授權條款
 
 本專案沿用上游的 [MIT License](LICENSE)。第三方相依套件依其個別授權規範，詳見 [`NOTICE.md`](NOTICE.md)。
+
+---
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien)
