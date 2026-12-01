@@ -11,6 +11,7 @@ from urllib.parse import unquote
 from defusedxml import ElementTree as ET
 
 from .._stream_info import StreamInfo
+from .._archive import ArchiveReader, open_archive
 from ._image import _parse_image_html
 
 _NS = {
@@ -24,13 +25,13 @@ _EMBED = "{" + _NS["r"] + "}embed"
 
 
 def _relationships(
-    archive: zipfile.ZipFile, part: str, kind: Optional[str] = None
+    archive: ArchiveReader, part: str, kind: Optional[str] = None
 ) -> dict[str, str]:
     directory, filename = posixpath.split(part)
     rels = posixpath.join(directory, "_rels", filename + ".rels")
     if rels not in archive.namelist():
         return {}
-    root = ET.fromstring(archive.read(rels))
+    root = ET.fromstring(archive.read_bytes(rels))
     return {
         rel.attrib["Id"]: posixpath.normpath(
             posixpath.join(directory, unquote(rel.attrib["Target"]))
@@ -41,31 +42,9 @@ def _relationships(
     }
 
 
-_READ_CHUNK = 64 * 1024
-
-
 class _ImageTooLarge(ValueError):
     def __init__(self, what: str, limit: int):
         super().__init__(f"{what} exceeds the {limit}-byte limit")
-
-
-def _read_limited(archive: zipfile.ZipFile, part: str, limit: int) -> bytes:
-    """Read a member in bounded chunks, never holding more than ``limit + 1``.
-
-    ``ZipFile.read`` decompresses a whole member in one call even when its
-    declared size is small, so a forged size cannot be trusted for memory.
-    """
-    chunks = []
-    total = 0
-    with archive.open(part) as member:
-        while True:
-            chunk = member.read(min(_READ_CHUNK, limit + 1 - total))
-            if not chunk:
-                return b"".join(chunks)
-            total += len(chunk)
-            if total > limit:
-                raise _ImageTooLarge("decompressed data", limit)
-            chunks.append(chunk)
 
 
 class _XlsxImages:
@@ -82,18 +61,18 @@ class _XlsxImages:
         with the reference and the error instead; if it returns, that image
         (or, for a missing drawing part, that drawing) is skipped and
         collection continues. ``max_image_bytes`` (requires ``on_unreadable``)
-        skips an image whose declared size is larger without reading it, and
-        otherwise reads it in bounded chunks, abandoning it once more than
-        ``max_image_bytes`` decompressed bytes appear or the member is
-        corrupt (a forged smaller size ends in a CRC error).
+        skips an image whose declared size is larger without reading it. A
+        member that expands past its declared size ends the conversion with
+        ``ArchiveLimitExceeded``.
         """
         self._sheets: dict[str, list[tuple[bytes, StreamInfo]]] = {}
-        with zipfile.ZipFile(file_stream) as archive:
+        with open_archive(file_stream) as archive:
+            sizes = {item.filename: item.file_size for item in archive.infolist()}
             workbook = _relationships(archive, "", "officeDocument")
             workbook_part = next(iter(workbook.values()))
-            sheets = ET.fromstring(archive.read(workbook_part))
+            sheets = ET.fromstring(archive.read_bytes(workbook_part))
             sheet_parts = _relationships(archive, workbook_part)
-            content_types = ET.fromstring(archive.read("[Content_Types].xml"))
+            content_types = ET.fromstring(archive.read_bytes("[Content_Types].xml"))
             defaults = {
                 item.attrib["Extension"].lower(): item.attrib["ContentType"]
                 for item in content_types
@@ -106,7 +85,7 @@ class _XlsxImages:
             }
             for sheet in sheets.findall("s:sheets/s:sheet", _NS):
                 sheet_part = sheet_parts[sheet.attrib[_REL_ID]]
-                drawings = ET.fromstring(archive.read(sheet_part)).findall(
+                drawings = ET.fromstring(archive.read_bytes(sheet_part)).findall(
                     "s:drawing", _NS
                 )
                 if not drawings:
@@ -117,7 +96,7 @@ class _XlsxImages:
                     reference = drawing.attrib[_REL_ID]
                     try:
                         drawing_part = drawing_parts[reference]
-                        drawing_xml = archive.read(drawing_part)
+                        drawing_xml = archive.read_bytes(drawing_part)
                     except (KeyError, zipfile.BadZipFile, zlib.error) as error:
                         if on_unreadable is None:
                             raise
@@ -139,20 +118,18 @@ class _XlsxImages:
                                 continue
                             try:
                                 image_part = image_parts[relationship]
-                                if on_unreadable is None or max_image_bytes is None:
-                                    data = archive.read(image_part)
-                                else:
-                                    # Fast path on the declared size, then a
-                                    # bounded read that does not trust it.
-                                    size = archive.getinfo(image_part).file_size
-                                    if size > max_image_bytes:
-                                        raise _ImageTooLarge(
-                                            f"declared size {size} bytes",
-                                            max_image_bytes,
-                                        )
-                                    data = _read_limited(
-                                        archive, image_part, max_image_bytes
+                                if (
+                                    on_unreadable is not None
+                                    and max_image_bytes is not None
+                                    and sizes[image_part] > max_image_bytes
+                                ):
+                                    raise _ImageTooLarge(
+                                        f"declared size {sizes[image_part]} bytes",
+                                        max_image_bytes,
                                     )
+                                # read_bytes rejects a member whose expanded
+                                # size differs from the declared one.
+                                data = archive.read_bytes(image_part)
                             except (
                                 KeyError,
                                 zipfile.BadZipFile,
