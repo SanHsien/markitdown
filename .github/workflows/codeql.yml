@@ -1,8 +1,15 @@
 name: CodeQL
 
 on:
+  # Fork patch (docs/DECISIONS.md 2026-12-02, Actions usage): pushes scan only when Python sources, manifests or this workflow change.
+  # Pull requests and the weekly schedule stay unfiltered.
   push:
     branches: ["main"]
+    paths:
+      - "**/*.py"
+      - "**/pyproject.toml"
+      - "requirements*.txt"
+      - ".github/workflows/codeql.yml"
   pull_request:
     branches: ["main"]
   schedule:

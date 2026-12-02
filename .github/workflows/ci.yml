@@ -1,8 +1,16 @@
 name: CI
 
 on:
+  # Fork patch (docs/DECISIONS.md 2026-12-02, Actions usage): pushes skip changes that only touch docs or upstream baseline notes.
+  # Pull requests stay unfiltered so required checks never stick pending.
   push:
     branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "CHANGELOG.md"
+      - "ROADMAP.md"
+      - "docs/**"
+      - "tools/upstream_baseline.json"
   pull_request:
     branches: [main]
   workflow_dispatch:

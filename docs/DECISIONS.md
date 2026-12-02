@@ -431,3 +431,12 @@ PowerShell 7 把原生程式的 stdout 一律接成 pipe，`$x = markitdown f`�
 **路線圖**：刪除「無近期工作」的過時佔位，保留既有觸發條件並加入本輪 EPUB／MCP／URI 裁決；補回 REVIEW 已記錄的 Windows 全套產品驗收與 PowerShell 5.1 未驗證事項。11-21 修復、自有產品 CI 與 11-22 MCP 文件已完成，不再列為待做。本輪未查遠端安全 alerts、CI 或 PyPI，未沿用舊狀態宣稱它們已通過。
 
 **驗證**：`pwsh -NoProfile -File tools/dev_check.ps1` exit 0（43 passed，Ruff 與文件連結檢查通過），完成後才推進 PR／Issue 水位。產品程式未變，未執行 `tools/test_product.ps1 -AllPackages`，不宣稱本輪補齊歷史產品驗收。
+
+## 2026-12-02 — 削減 push 觸發的 GitHub Actions 用量（fork 停權復原前準備）
+
+GitHub 因「scale of GitHub Actions usage」停權本 fork 的 Actions（`2026-12-02` 艦隊巡檢檢出）。重開 workflows 前，比照艦隊標準（`codex-chatgpt-web` `1639558`）收窄 `push` 觸發條件，避免純文件或筆記提交仍開啟多平台 `windows-latest` 矩陣：
+
+- `.github/workflows/ci.yml` 與 `.github/workflows/product-tests.yml`：`push`（`main`）加上 `paths-ignore`（`README.md`、`CHANGELOG.md`、`ROADMAP.md`、`docs/**`、`tools/upstream_baseline.json`）；`pull_request` 維持不過濾。
+- `.github/workflows/codeql.yml`：`push`（`main`）改為只監看 `**/*.py`、`**/pyproject.toml`、`requirements*.txt` 與 `.github/workflows/codeql.yml`；`pull_request` 與每週 `schedule` 維持不過濾。
+- `.github/workflows/dependency-freshness.yml` 與 `.github/workflows/upstream-check.yml`：原本已有 `paths` 白名單與 `branches: [main]`，維持不變。
+- **Revert**：移除上述新增的 `paths-ignore` / `paths` 區塊即可還原。
