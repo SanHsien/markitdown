@@ -62,8 +62,8 @@ class _XlsxImages:
         (or, for a missing drawing part, that drawing) is skipped and
         collection continues. ``max_image_bytes`` (requires ``on_unreadable``)
         skips an image whose declared size is larger without reading it. A
-        member that expands past its declared size ends the conversion with
-        ``ArchiveLimitExceeded``.
+        forged smaller size ends in a CRC error and is skipped the same way.
+        The conversion-wide ``ArchiveLimits`` still apply to every read.
         """
         self._sheets: dict[str, list[tuple[bytes, StreamInfo]]] = {}
         with open_archive(file_stream) as archive:
@@ -127,8 +127,7 @@ class _XlsxImages:
                                         f"declared size {sizes[image_part]} bytes",
                                         max_image_bytes,
                                     )
-                                # read_bytes rejects a member whose expanded
-                                # size differs from the declared one.
+                                # read_bytes never trusts the declared size.
                                 data = archive.read_bytes(image_part)
                             except (
                                 KeyError,

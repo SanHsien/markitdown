@@ -18,7 +18,14 @@ from openpyxl.drawing.spreadsheet_drawing import (
 from PIL import Image
 import pytest
 
-from markitdown import FileConversionException, MarkItDown, StreamInfo
+from markitdown import (
+    ArchiveLimitExceeded,
+    ArchiveLimits,
+    FileConversionException,
+    MarkItDown,
+    StreamInfo,
+)
+from markitdown._archive import open_archive
 from markitdown.converters import XlsxConverter
 from markitdown.converters import _xlsx_converter
 from markitdown.converter_utils import _xlsx_images
@@ -283,7 +290,9 @@ def test_inherited_repairs_and_native_table_fixes_reach_ocr(
     assert "Future shared fix" in result and "<native>" not in result
     assert result.count("[Image OCR]") == 2
     repair.assert_called_once()
-    assert calls == [{"sheet_name": None, "engine": "openpyxl"}] * 2
+    assert (
+        calls == [{"sheet_name": None, "engine": "openpyxl", "dtype": object}] * 2
+    )
     service.extract_text.assert_called_once()
 
 
@@ -519,16 +528,17 @@ def test_forged_declared_size_does_not_decompress_the_whole_member() -> None:
     service.extract_text.assert_not_called()
 
 
-def test_bounded_read_stops_after_limit_plus_one_bytes() -> None:
+def test_member_read_stops_at_the_archive_limit() -> None:
     # Defense in depth behind the declared-size precheck.
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("big", bytes(2 * 1024 * 1024))
         archive.writestr("small", b"abc")
-    with zipfile.ZipFile(stream) as archive:
-        with pytest.raises(ValueError, match="byte limit"):
-            _xlsx_images._read_limited(archive, "big", 1024 * 1024)
-        assert _xlsx_images._read_limited(archive, "small", 3) == b"abc"
+        archive.writestr("big", bytes(2 * 1024 * 1024))
+    limits = ArchiveLimits(max_member_bytes=1024 * 1024)
+    with pytest.raises(ArchiveLimitExceeded):
+        with open_archive(stream, limits=limits) as archive:
+            assert archive.read_bytes("small") == b"abc"
+            archive.read_bytes("big")
 
 
 def test_default_byte_limit_is_20_mib_and_none_disables_it() -> None:

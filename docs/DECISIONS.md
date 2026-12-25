@@ -440,3 +440,27 @@ GitHub 因「scale of GitHub Actions usage」停權本 fork 的 Actions（`2026-
 - `.github/workflows/codeql.yml`：`push`（`main`）改為只監看 `**/*.py`、`**/pyproject.toml`、`requirements*.txt` 與 `.github/workflows/codeql.yml`；`pull_request` 與每週 `schedule` 維持不過濾。
 - `.github/workflows/dependency-freshness.yml` 與 `.github/workflows/upstream-check.yml`：原本已有 `paths` 白名單與 `branches: [main]`，維持不變。
 - **Revert**：移除上述新增的 `paths-ignore` / `paths` 區塊即可還原。
+
+## 2026-12-25（第七次審查）：上游 commit `ed17895..3ad018d`、PR #2919–#3146、issue #2918–#3145
+
+**commit 軸（7 筆）**：
+
+| commit | 決定 | 說明 |
+| --- | --- | --- |
+| `34539c8`（#2947）壓縮檔展開上限 | 採用 | 防壓縮炸彈。`_xlsx_images.py` 與本 fork 的「壞圖跳過、單張大小上限」合併：讀取一律走上游 `ArchiveReader`，刪掉重複的 `_read_limited`；宣告大小超過 `max_image_bytes` 的圖仍先跳過並警告，偽造較小大小的圖在 CRC 檢查失敗後同樣跳過 |
+| `0e22731`（#2948）OCR 圖片與 PDF 算圖上限 | 採用 | `XlsxConverterWithOCR` 同時保留本 fork 的 `max_image_bytes` 與上游的 `ocr_limits`；相依下限隨上游改為 `markitdown>=0.1.10,<2.0` |
+| `2b754d7`（#2950）測試整併 | 採用 | |
+| `9464516`（#2951）PDF 資源上限 | 採用 | CLI 從 stdin 改為分段讀取；README 補一句呼叫端仍須自設行程上限 |
+| `71e8148`（#2957）Content Understanding 相依下限 | 採用 | |
+| `06dd724`（#2958）MCP 版號 | 略過 | 版號由本 fork 自管 |
+| `3ad018d`（#3056）DOCX 數學式改用 defusedxml | 採用 | 擋外部實體與實體展開 |
+
+`tests.yml` 維持本 fork 的 Windows 版本，不收上游新增的 Linux／ARM64 安裝步驟。
+
+**例外採用未合併 PR**：#3109（XLSX 文字儲存格的前導零）。`0912…` 電話、`00123` 學號原本會被轉成數字而遺失前導零，屬無聲的資料錯誤，改動 7 行且附測試。上游若以其他方式修正，改收上游版本。
+
+**延後**：其餘未合併 PR 依「只例外移植 Windows／CJK 小修」的既有政策延後，觸發條件是上游合併，或實際輸入命中該缺陷。這批以標題與改動範圍分類，只讀了 #2934、#2961、#3002、#3024、#3054、#3109 的 diff，沒有逐筆讀完其餘 diff。與 CJK 有關、日後優先看的：#3007（日文 CSV 編碼，443 行，範圍過大）。
+
+**issue**：#2918–#3145 多為無內容投稿或上列 PR 的對應回報；無 Windows／CJK 專屬且可重現的新缺陷。#3088（直排日文 PDF 欄序）記為已知限制，上游尚無修正。
+
+**水位**：commit → `3ad018d`、PR → #3146、issue → #3145。

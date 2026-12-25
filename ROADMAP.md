@@ -11,7 +11,6 @@
 ## 近期：可以直接動手
 | 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |
-| 補齊 11-21 修復後的 Windows 產品全套驗收 | 既有聚焦測試已通過，但核心與 MCP 全套未跑完，不能宣稱全套綠燈 | 執行 `pwsh -NoProfile -File tools/test_product.ps1 -AllPackages`，保存各套件結果與 exit code；逾時只記 incomplete，依已完成批次續跑 | Codex | REVIEW.md「驗證證據」；docs/DECISIONS.md 2026-11-21 |
 | 驗證 PowerShell 5.1 的 CLI 輸出（F-3） | `powershell.exe` 先前卡住，尚無實測證據 | 先以有逾時的最小啟動確認環境，再驗證繁中擷取、管線與 `>`；卡住即記阻礙，不宣稱成功 | Codex | REVIEW.md「未驗證」；docs/DECISIONS.md 2026-11-21 CLI 條目 |
 
 ## 中期：等條件成立再做
