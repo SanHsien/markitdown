@@ -464,3 +464,11 @@ GitHub 因「scale of GitHub Actions usage」停權本 fork 的 Actions（`2026-
 **issue**：#2918–#3145 多為無內容投稿或上列 PR 的對應回報；無 Windows／CJK 專屬且可重現的新缺陷。#3088（直排日文 PDF 欄序）記為已知限制，上游尚無修正。
 
 **水位**：commit → `3ad018d`、PR → #3146、issue → #3145。
+
+## 2026-12-26：上游 PR #3148～#3151、issue #3147
+
+- **#3149 例外採用（未合併）**：轉換 ZIP 時略過資料夾項目。原本每個資料夾都會多出一個空的 `## File: docs/` 標題；Windows 常見壓縮工具會寫入資料夾項目，日常就會遇到。改 2 行並附測試。上游若以別的方式修正，改收上游版本。
+- **#3150（Azure Content Understanding 的 PPTX 類型）、#3151（RSS 空查詢字串，只影響 Python 3.13 以前）、#3148（CSV 測試）**：延後，等上游合併或實際遇到。
+- issue #3147 沒有內容。
+
+水位：commit `3ad018d` 不變；PR → #3151；issue → #3147。
