@@ -58,14 +58,22 @@ def _read_xlsx_sheets(
             try:
                 # Keep Excel text cells such as "00123" from being coerced to numbers.
                 sheets = pd.read_excel(
-                    file_stream, sheet_name=None, engine="openpyxl", dtype=object
+                    file_stream,
+                    sheet_name=None,
+                    engine="openpyxl",
+                    dtype=object,
+                    keep_default_na=False,
                 )
             except TypeError as exc:
                 if "showZeroes" not in str(exc):
                     raise
                 repaired_stream = _repair_sheetview_show_zeroes(file_stream, start_pos)
                 sheets = pd.read_excel(
-                    repaired_stream, sheet_name=None, engine="openpyxl", dtype=object
+                    repaired_stream,
+                    sheet_name=None,
+                    engine="openpyxl",
+                    dtype=object,
+                    keep_default_na=False,
                 )
             yield sheets, (
                 repaired_stream if repaired_stream is not None else file_stream
@@ -277,7 +285,12 @@ class XlsConverter(DocumentConverter):
                 _xls_dependency_exc_info[2]
             )
 
-        sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+        sheets = pd.read_excel(
+            file_stream,
+            sheet_name=None,
+            engine="xlrd",
+            keep_default_na=False,
+        )
         md_content = ""
         for s in sheets:
             md_content += f"## {s}\n"

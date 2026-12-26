@@ -553,8 +553,8 @@ def test_xlsx_preserves_numeric_looking_text_cells() -> None:
     stream.seek(0)
 
     markdown = MarkItDown().convert_stream(stream, stream_info=_INFO).markdown
-    assert "| 00123 | 5 | 2.50 | 2026-01-02 | 4.0 |" in markdown
-    assert "| 00456 | 7 | 2.75 | 2026-01-03 | NaN |" in markdown
+    assert "| 00123 | 5 | 2.50 | 2026-01-02 | 4 |" in markdown
+    assert "| 00456 | 7 | 2.75 | 2026-01-03 |  |" in markdown
 
 
 def test_xlsx_legacy_show_zeroes_sheetview(tmp_path) -> None:
@@ -657,6 +657,29 @@ def test_xlsx_paths_reject_unsupported_members(compression, path, member):
                 _repair_sheetview_show_zeroes(stream)
             else:
                 _XlsxImages(stream)
+
+
+def test_xlsx_keeps_na_like_text_and_leaves_empty_cells_blank():
+    tokens = ["#N/A", "NA", "N/A", "NULL", "null", "None", "NaN"]
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.append(["Token", "Count"])
+    for count, token in enumerate(tokens, start=1):
+        sheet.append([token, count])
+        sheet.cell(sheet.max_row, 1).data_type = "s"
+    sheet.append([None, 8])
+    sheet.append(["last", None])
+    stream = io.BytesIO()
+    workbook.save(stream)
+    stream.seek(0)
+
+    markdown = MarkItDown().convert_stream(stream, stream_info=_INFO).markdown
+
+    rows = [line.replace(" ", "") for line in markdown.splitlines()]
+    for count, token in enumerate(tokens, start=1):
+        assert f"|{token}|{count}|" in rows
+    assert "||8|" in rows
+    assert "|last||" in rows
 
 
 if __name__ == "__main__":
