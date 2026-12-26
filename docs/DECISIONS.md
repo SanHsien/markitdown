@@ -472,3 +472,9 @@ GitHub 因「scale of GitHub Actions usage」停權本 fork 的 Actions（`2026-
 - issue #3147 沒有內容。
 
 水位：commit `3ad018d` 不變；PR → #3151；issue → #3147。
+
+## 2026-12-26：CI 只在 Windows 跑
+
+維護者只使用 Windows（2026-12-22 決定不維護 macOS 與 Linux）。`product-tests.yml` 的 Ubuntu 組合移除，核心、OCR、MCP 都改在 Windows 跑 Python 3.10 與 3.13，並在 Windows 安裝 exiftool、ffmpeg，媒體測試不會被跳過。2026-11-21 加回 Ubuntu 的決定因此作廢。
+
+**重審條件**：要在 Linux 或 macOS 上實際使用時。

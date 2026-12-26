@@ -3,7 +3,7 @@ name: Product tests
 # Fork-owned mirror of the upstream tests.yml (which is gated to
 # microsoft/markitdown and never runs here). Runs the product test suites of
 # packages/markitdown, markitdown-ocr and markitdown-mcp. See docs/DECISIONS.md
-# (2026-11-21) for why this exists and why Ubuntu appears next to Windows.
+# (2026-11-21) for why this exists; since 2026-12-26 it runs on Windows only.
 
 on:
   # Fork patch (docs/DECISIONS.md 2026-12-02, Actions usage): pushes skip changes that only touch docs or upstream baseline notes.
@@ -39,8 +39,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        os: [windows-latest]
+        python-version: ["3.10", "3.13"]
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,16 +52,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      # Same media tools the upstream workflow installs on Linux; without them
-      # the exiftool/ffmpeg-backed tests are skipped instead of run.
+      # Same media tools the upstream workflow installs; without them the
+      # exiftool/ffmpeg-backed tests are skipped instead of run.
       - name: Install media tools
-        if: runner.os == 'Linux'
+        shell: pwsh
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libimage-exiftool-perl ffmpeg
+          choco install exiftool ffmpeg -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           exiftool -ver
           ffmpeg -version
-          ffprobe -version
 
       - name: Install Hatch
         run: pipx install hatch
@@ -74,13 +73,13 @@ jobs:
         run: hatch test --python ${{ matrix.python-version }}
 
   ocr:
-    name: ocr (ubuntu / py${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    name: ocr (windows / py${{ matrix.python-version }})
+    runs-on: windows-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.10", "3.13"]
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -102,13 +101,13 @@ jobs:
         run: pytest
 
   mcp:
-    name: mcp (ubuntu / py${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    name: mcp (windows / py${{ matrix.python-version }})
+    runs-on: windows-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.10", "3.13"]
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
