@@ -6,12 +6,10 @@
 ## 現況
 這是多格式文件轉 Markdown 的 Windows 維護型 fork，產品與維護工具的安裝、驗收分開（[FORK](FORK.md)、[開發指引](docs/DEVELOPMENT.md)）。2026-11-24、fork SHA `e0e5a964e1b553e20e5b48e5558ae91bf4ad4872`：上游 main 仍為 `ed178952a6672abdfd35b5f9e76a80b6cefc086e`，commit 水位後新增 0 筆；新增 PR 43 筆（37 OPEN、6 CLOSED、0 MERGED）與 Issue 17 筆已逐筆裁決，PR 水位至 #2916、Issue 至 #2917，未移植產品修正（[本輪決策](docs/DECISIONS.md)）。
 
-截至同一 fork SHA，11-21 的 PowerShell 管線編碼、DOCX styles 容錯、XLSX OCR 壞圖跳過與分段大小限制已完成；fork 自有產品 CI 已加入，MCP 工具說明已補齊。產品 CI 的核心套件涵蓋 Windows／Ubuntu、Python 3.10–3.13；OCR／MCP CI 只跑 Ubuntu，Windows 仍靠本機驗收。最近全套產品驗收未完成，PowerShell 5.1 輸出仍未驗證（[風險快照](REVIEW.md)）。本輪未重查 Dependabot、Code scanning 與遠端 CI，不沿用舊的綠燈數字。
+截至同一 fork SHA，11-21 的 PowerShell 管線編碼、DOCX styles 容錯、XLSX OCR 壞圖跳過與分段大小限制已完成；fork 自有產品 CI 已加入，MCP 工具說明已補齊。產品 CI 的核心套件與 OCR／MCP 都只跑 Windows，核心套件涵蓋 Python 3.10–3.13。最近全套產品驗收未完成，PowerShell 5.1 輸出已於 2026-12-27 實測通過（[風險快照](REVIEW.md)）。本輪未重查 Dependabot、Code scanning 與遠端 CI，不沿用舊的綠燈數字。
 
 ## 近期：可以直接動手
-| 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
-| --- | --- | --- | --- | --- |
-| 驗證 PowerShell 5.1 的 CLI 輸出（F-3） | `powershell.exe` 先前卡住，尚無實測證據 | 先以有逾時的最小啟動確認環境，再驗證繁中擷取、管線與 `>`；卡住即記阻礙，不宣稱成功 | Codex | REVIEW.md「未驗證」；docs/DECISIONS.md 2026-11-21 CLI 條目 |
+目前沒有。
 
 ## 中期：等條件成立再做
 | 項目 | 觸發條件 | 驗收方式 | 建議執行者 | 證據 |

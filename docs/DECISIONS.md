@@ -309,7 +309,7 @@ Commit 軸無新增（上游 `main` 仍是 `7482c09`）。新增 17 筆 PR（全
 
 ## 2026-11-21：增量審查（`aa9b84c..c8377f4`）修正
 
-### CLI 重導向輸出編碼改依消費端選擇（F-2；F-3 未驗證）
+### CLI 重導向輸出編碼改依消費端選擇（F-2；F-3 於 2026-12-27 實測通過，見 REVIEW）
 
 PowerShell 7 把原生程式的 stdout 一律接成 pipe，`$x = markitdown f`、`markitdown f | Select-String`、`markitdown f > out.md` 三者在 Python 端都是 `GetFileType == FILE_TYPE_PIPE`，無法區分；cmd.exe 的 `>` 則給磁碟檔。PowerShell 擷取與接 cmdlet 時以 `[Console]::OutputEncoding`（主控台輸出碼頁）解碼。規則：
 
@@ -326,7 +326,7 @@ PowerShell 7 把原生程式的 stdout 一律接成 pipe，`$x = markitdown f`�
 | pwsh `markitdown f.docx > out.md` 檔案位元組 | cp950 | UTF-8 | cp950 |
 | cmd.exe `markitdown f.docx > out.md` 檔案位元組 | cp950 | UTF-8 | UTF-8 |
 
-`[Console]::OutputEncoding` = 65001 時本次四種情境都是 UTF-8 且讀回正確。取捨：pwsh 的 `>` 回到碼頁輸出（`Get-Content -Encoding 950` 讀回正確，預設 UTF-8 讀回亂碼），因為 Python 端看不出它和擷取的差別；要 UTF-8 檔案用 `-o out.md`，或設 `PYTHONIOENCODING=utf-8`。Windows PowerShell 5.1（`powershell.exe`）在本機呼叫一律卡住，**未驗證**；依其 `>` 先以 OutputEncoding 解碼再寫 UTF-16 的行為推論，本次規則對它也較正確，但沒有實測證據。觸發條件：上游合併 #2803 或以其他做法修 #1219 時，重新比對本規則，與上游衝突時以上游為準並重跑上表。
+`[Console]::OutputEncoding` = 65001 時本次四種情境都是 UTF-8 且讀回正確。取捨：pwsh 的 `>` 回到碼頁輸出（`Get-Content -Encoding 950` 讀回正確，預設 UTF-8 讀回亂碼），因為 Python 端看不出它和擷取的差別；要 UTF-8 檔案用 `-o out.md`，或設 `PYTHONIOENCODING=utf-8`。Windows PowerShell 5.1（`powershell.exe`）當時在本機卡住沒有驗證，2026-12-27 補測通過（見 [REVIEW](../REVIEW.md) F-3）。觸發條件：上游合併 #2803 或以其他做法修 #1219 時，重新比對本規則，與上游衝突時以上游為準並重跑上表。
 
 ### OCR plugin 沒有 OCR service 時不解析 XLSX 圖片（F-1、H-1）
 

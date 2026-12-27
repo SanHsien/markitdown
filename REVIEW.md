@@ -5,7 +5,7 @@
 - Remediation: 2026-11-21，fork-local（不回貢）
 - Upstream reviewed through: `ed178952a6672abdfd35b5f9e76a80b6cefc086e`（PR 水位 `#2852`，見 `tools/upstream_baseline.json`）
 - Primary environment: Windows 11、PowerShell 7.7、Python 3.14.10；產品 Python 要求 `>=3.10`
-- Status: 本輪 F-1、F-2、H-1、H-2 已修；F-3 未驗證。前一輪全庫審查（2026-09-11，baseline `9480644`）的 R-01～R-10 已全數修復，紀錄見 git 歷史。
+- Status: 本輪 F-1、F-2、H-1、H-2 已修，F-3 於 2026-12-27 實測通過。前一輪全庫審查（2026-09-11，baseline `9480644`）的 R-01～R-10 已全數修復，紀錄見 git 歷史。
 
 ## 結論
 
@@ -26,7 +26,7 @@
 
 | ID | 內容 | 狀態 |
 |---|---|---|
-| F-3 | Windows PowerShell 5.1（`powershell.exe`）的 `markitdown f > out.md` | 本機呼叫 `powershell.exe` 一律卡住，未取得輸出。依 5.1 `>` 先以 OutputEncoding 解碼再寫 UTF-16 的行為推論，F-2 的新規則對它較正確，但沒有實測證據 |
+| F-3 | Windows PowerShell 5.1（`powershell.exe`）的 `markitdown f > out.md` | 2026-12-27 在 5.1.26100（主控台碼頁 950）實測：`>`、`$x = …`、`\| Out-File` 與 `-o` 四種寫法讀回都是正確的繁體中文與 `€`。環境設了 `PYTHONIOENCODING=utf-8` 或 `PYTHONUTF8=1` 時，前三種在碼頁 950 下會亂碼：程式照設定輸出 UTF-8，5.1 卻用 950 解讀；改用 `-o`，或先設 `[Console]::OutputEncoding` 為 UTF-8 |
 
 ## 接受、不改契約
 
@@ -48,6 +48,5 @@
 ## 尚未宣稱範圍
 
 - **沒有**測試跨平臺音訊硬體裝置或雲端即時 Document Intelligence 授權轉譯。
-- **沒有**驗證 Windows PowerShell 5.1 的 CLI 輸出（F-3）。
 - **不宣稱** 本 fork 發佈獨立 PyPI 套件取代官方發行（本 fork 採 0.2.0 自主維護里程碑版號，不對外發佈 PyPI）。
 - **不宣稱** 已將任何修改提交回微軟上游。
