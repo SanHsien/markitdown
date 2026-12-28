@@ -553,8 +553,67 @@ def test_xlsx_preserves_numeric_looking_text_cells() -> None:
     stream.seek(0)
 
     markdown = MarkItDown().convert_stream(stream, stream_info=_INFO).markdown
-    assert "| 00123 | 5 | 2.50 | 2026-01-02 | 4 |" in markdown
+    assert "| 00123 | 5 | 2.5 | 2026-01-02 | 4 |" in markdown
     assert "| 00456 | 7 | 2.75 | 2026-01-03 |  |" in markdown
+
+
+def test_xlsx_hides_binary_noise_like_excel() -> None:
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.append(["total"])
+    sheet.append([0.1 + 0.2])
+    sheet.append([1234567.891])
+    stream = io.BytesIO()
+    workbook.save(stream)
+    stream.seek(0)
+
+    markdown = MarkItDown().convert_stream(stream, stream_info=_INFO).markdown
+    assert "| 0.3 |" in markdown
+    assert "| 1234567.891 |" in markdown
+
+
+def test_xls_preserves_float_precision(monkeypatch) -> None:
+    import pandas as pd
+
+    dataframe = pd.DataFrame({
+        "money": [123456789.123, 0.1, 1e-10]
+    })
+
+    monkeypatch.setattr(
+        _xlsx_converter.pd,
+        "read_excel",
+        Mock(return_value={"Sheet": dataframe}),
+    )
+
+    result = XlsConverter().convert(
+        io.BytesIO(), StreamInfo(extension=".xls")
+    )
+
+    assert "| 123456789.123 |" in result.markdown
+    assert "| 0.1 |" in result.markdown
+    assert "| 1e-10 |" in result.markdown
+
+
+def test_xlsx_preserves_float_precision() -> None:
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.append(["money"])
+    sheet.append([123456789.123])
+    sheet.append([0.1])
+    sheet.append([1e-10])
+
+    stream = io.BytesIO()
+    workbook.save(stream)
+    workbook.close()
+    stream.seek(0)
+
+    result = MarkItDown().convert_stream(
+        stream, stream_info=StreamInfo(extension=".xlsx")
+    )
+
+    assert "| 123456789.123 |" in result.markdown
+    assert "| 0.1 |" in result.markdown
+    assert "| 1e-10 |" in result.markdown
 
 
 def test_xlsx_legacy_show_zeroes_sheetview(tmp_path) -> None:

@@ -112,6 +112,15 @@ def _repair_sheetview_show_zeroes(
     return repaired_stream
 
 
+def _format_float(value: float) -> str:
+    """Render a number at Excel's own precision of 15 significant digits.
+
+    The pandas default rounds to six digits, and ``str`` alone exposes binary
+    noise that Excel hides, such as 0.30000000000000004 for ``=0.1+0.2``.
+    """
+    return str(float(f"{value:.15g}"))
+
+
 class XlsxConverter(DocumentConverter):
     """
     Converts XLSX files to Markdown, with each sheet presented as a separate Markdown table.
@@ -183,7 +192,9 @@ class XlsxConverter(DocumentConverter):
             for s in sheets:
                 md_content += f"## {s}\n"
                 # Recover formatting for typed values without coercing text cells.
-                html_content = sheets[s].infer_objects().to_html(index=False)
+                html_content = sheets[s].infer_objects().to_html(
+                    index=False, float_format=_format_float
+                )
                 md_content += (
                     self._html_converter.convert_string(
                         html_content, **kwargs
@@ -294,7 +305,7 @@ class XlsConverter(DocumentConverter):
         md_content = ""
         for s in sheets:
             md_content += f"## {s}\n"
-            html_content = sheets[s].to_html(index=False)
+            html_content = sheets[s].to_html(index=False, float_format=_format_float)
             md_content += (
                 self._html_converter.convert_string(
                     html_content, **kwargs
