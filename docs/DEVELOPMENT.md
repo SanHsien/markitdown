@@ -63,8 +63,8 @@ pwsh -NoProfile -File tools\test_product.ps1 -AllPackages
 
 CI 有兩個 workflow：
 
-- `ci.yml`：`windows-latest` 執行完整 Python 3.10–3.14 矩陣並跑這個維護 gate，不跑產品測試。
-- `product-tests.yml`：產品測試套件（對應上游 `tests.yml`）。核心套件（`hatch test`）、`markitdown-ocr`、`markitdown-mcp` 都在 `windows-latest` 跑 Python 3.10 與 3.13。上游的 `tests.yml` 在本 fork 不執行。
+- `ci.yml`：`windows-latest` 跑這個維護 gate，不跑產品測試。推送只跑 Python 3.14；PR、手動與每月排程跑完整 3.10–3.14。
+- `product-tests.yml`：產品測試套件（對應上游 `tests.yml`）。核心套件（`hatch test`）、`markitdown-ocr`、`markitdown-mcp` 都在 `windows-latest` 執行：推送只跑 Python 3.13，PR、手動與每月排程跑 3.10 與 3.13。上游的 `tests.yml` 在本 fork 不執行。
 
 推至 `main` 前請務必在本機跑過 gate；改到產品程式碼時再跑 `tools	est_product.ps1`。
 

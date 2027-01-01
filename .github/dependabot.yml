@@ -3,8 +3,7 @@ updates:
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "06:00"
       timezone: "Asia/Taipei"
     open-pull-requests-limit: 5
@@ -16,8 +15,7 @@ updates:
   - package-ecosystem: "pip"
     directory: "/packages/markitdown"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "06:00"
       timezone: "Asia/Taipei"
     open-pull-requests-limit: 5
@@ -26,8 +24,7 @@ updates:
   - package-ecosystem: "pip"
     directory: "/packages/markitdown-mcp"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "06:00"
       timezone: "Asia/Taipei"
     open-pull-requests-limit: 5
@@ -36,8 +33,7 @@ updates:
   - package-ecosystem: "pip"
     directory: "/packages/markitdown-ocr"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "06:00"
       timezone: "Asia/Taipei"
     open-pull-requests-limit: 5
@@ -46,8 +42,7 @@ updates:
   - package-ecosystem: "pip"
     directory: "/packages/markitdown-sample-plugin"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "06:00"
       timezone: "Asia/Taipei"
     open-pull-requests-limit: 5
@@ -56,8 +51,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "06:00"
       timezone: "Asia/Taipei"
     open-pull-requests-limit: 5

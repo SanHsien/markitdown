@@ -499,3 +499,14 @@ GitHub 因「scale of GitHub Actions usage」停權本 fork 的 Actions（`2026-
 上游若以別的方式修正 #3163、#3174，改收上游版本。
 
 水位：commit `3ad018d` 不變；PR → #3180；issue → #3179。
+
+## 2027-01-01：再減一次 Actions 用量
+
+2026-12-02 收窄推送條件後，本 fork 又被 GitHub 以用量停權。每次程式推送仍會開約 13 個 Windows 工作，這次改成約 4 個：
+
+- `ci.yml`：推送只跑必過的 `test (windows / py3.14)`；PR、手動與每月 2 日的排程跑 3.10–3.14。
+- `product-tests.yml`：推送只跑 3.13；PR、手動與每月 2 日的排程加跑 3.10。
+- `codeql.yml`：拿掉 `push`，保留 PR、每週排程與手動。必過檢查 `Python security scan` 名稱不變。
+- `dependabot.yml`：例行版本更新由每週改每月。安全更新不受這個排程影響。
+
+**代價**：只在舊版 Python 出錯的問題，最多晚一個月才由排程發現；改到相容性時，推送前先手動觸發完整矩陣。**還原**：把矩陣改回固定清單、加回 CodeQL 的 `push`、Dependabot 改回每週。**再被停權時**：推送只留 `ci.yml`，產品測試改成手動與排程。
